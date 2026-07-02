@@ -60,7 +60,7 @@ def parabola(scheme: Scheme, dtFactor: float, a0: float):
     t = 0
     dt = dtFactor * 2 * np.pi / om
     print(f'{t*om} {t*om - k*p.x[0]} {p.x[0]/lambda0} {p.x[1]/lambda0} {Py} {Px} {cmotion}')
-    for i in range(int(500/dtFactor)):
+    for i in range(int(a0**2/dtFactor)):
         scheme.push(p, t, field, dt)
         Px = 2* p.u[0] / (sc.c * a0**2)
         Py = p.u[1] / (sc.c * a0)
@@ -72,7 +72,7 @@ def scanNt(scheme: Scheme, a0: float):
     if (a0 == None):
         a0 = 10
 
-    for Nt in makeNtRange(0, 3, 5, 2):
+    for Nt in [10, 100, 1000]: # makeNtRange(0, 4, 5, 2):
         dtFactor = 1 / Nt
 
         gammaStar = 1 + a0**2 / 2
@@ -89,7 +89,7 @@ def scanNt(scheme: Scheme, a0: float):
         maxCmotion = math.fabs(cmotion - 1)
         maxGamma = p.gamma()
 
-        for i in range(int(200/dtFactor)):
+        for i in range(int(a0**2/dtFactor)):
             t = i*dt
             scheme.push(p, t, field, dt)
             cmotion = p.gamma() - p.u[0] / sc.c

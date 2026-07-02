@@ -55,7 +55,7 @@ def exact_solution(t: float, u_perp: float, E0: float, B0: float, omega: float, 
     
     omega_c = q * B0 / (gamma_perp * m)
     
-    if a < 1e-10:
+    if a < 1e-13:
         # For very small a, use linear approximation
         phi_integral = t
     else:
@@ -147,7 +147,7 @@ def scanNt(scheme: Scheme, a0: float, gamma_perp: float, omega_norm: float):
 
     T_c = 2 * np.pi / omega_c
     
-    for Nt in makeNtRange(0, 3, 5, 2):
+    for Nt in makeNtRange(0, 4, 5, 2):
         p = Particle([0.0, 0.0, 0.0], [u_perp, 0.0, 0.0], q, m)
         
         
@@ -163,7 +163,7 @@ def scanNt(scheme: Scheme, a0: float, gamma_perp: float, omega_norm: float):
         t = 0.0
         for i in range(10*Nt):
             scheme.push(p, t, field, dt)
-            t += dt
+            t = (i+1)*dt
             
             # Calculate exact solution at current time
             u_exact = exact_solution(t, u_perp, E0, B0, omega, q, m)
@@ -199,7 +199,7 @@ def scanNt(scheme: Scheme, a0: float, gamma_perp: float, omega_norm: float):
             phase_error = 0.0
         
         # Error in z-velocity
-        uz_error = abs(p.u[2] - u_exact[2]) / sc.c if abs(u_exact[2]) > 1e-10 else abs(p.u[2]) / sc.c
+        uz_error = abs(p.u[2] - u_exact[2]) / sc.c 
         
         print(f"{dt/T_c:.6e} {energy_error:.6e} {phase_error:.6e} {max_phase_error:.6e} {uz_error:.6e}")
 

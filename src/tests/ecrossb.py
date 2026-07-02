@@ -52,6 +52,9 @@ def singleTrajectory(scheme: Scheme, gamma: float, dt: float):
     t = 0
     dt = 2*sc.pi*dt*gamma
 
+    uphi_err = 0
+    gamma_err = 0
+
     print(f'{t/(2*sc.pi*gamma)} {p.x[0]} {p.x[1]} {p.x[2]} {p.u[0]} {p.u[1]} {p.u[2]} 0')
     for i in range(10*int(2*sc.pi*gamma**3/dt)):
         # Depending on the parameters and the scheme, the particle performs a periodic motion
@@ -59,7 +62,15 @@ def singleTrajectory(scheme: Scheme, gamma: float, dt: float):
         # This should be checked for each scheme and parameter combination.
         scheme.push(p, t, field, dt)
         t += dt
-        print(f'{t/(2*sc.pi*gamma)} {p.x[0]/(beta*sc.c)} {p.x[1]/(beta*sc.c)} {p.x[2]/(beta*sc.c)} {p.u[0]} {p.u[1]} {p.u[2]}')
+
+        uphi_err = max(uphi_err, np.abs(np.arctan2(p.u[1], p.u[0])))
+        gamma_err = max(gamma_err, np.abs(p.gamma() - gamma))
+
+        if i % int(max(1, 0.01*gamma**2)) == 0:
+            print(f'{t/(2*sc.pi*gamma)} {p.x[0]/(beta*sc.c)} {p.x[1]/(beta*sc.c)} {p.x[2]/(beta*sc.c)} {p.u[0]} {p.u[1]} {p.u[2]}')
+
+    print(f'# {uphi_err} {gamma_err/(gamma-1)}')
+
 
 def scanNt(scheme: Scheme, gamma: float):
     if (gamma == None):
@@ -107,5 +118,5 @@ def ecrossb(scheme: Scheme, variant: str, x1: float, x2: float):
         case 'scan_nt':
             scanNt(scheme, x1)
         case _:
-            print(f'Unknown variant: {variant} in ecrossb_gyration\n', file=stderr)
-            raise ValueError(f'Unknown variant: {variant} in ecrossb_gyration')
+            print(f'Unknown variant: {variant} in ecrossb\n', file=stderr)
+            raise ValueError(f'Unknown variant: {variant} in ecrossb')

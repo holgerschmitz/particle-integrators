@@ -26,7 +26,7 @@ class ZhouZhang(Scheme):
         I1 = E2 - B2
         I2 = np.dot(E, B)
         Bu = np.dot(B, p.u)/sc.c
-        BxE = np.cross(E, B)
+        BxE = np.cross(B, E)
 
         # tauMax is given by equation 18 (three cases)
         tauMax = dt/(gamma + 1)
@@ -45,7 +45,7 @@ class ZhouZhang(Scheme):
           + (2*np.dot(E,p.u)/sc.c + I1*dt)*tau**2 \
           + 2*gamma*tau - dt
 
-        dTau = so.newton(deltaT, x0 = 0, x1 = tauMax)
+        dTau = so.newton(deltaT, x0 = 0, x1 = tauMax, rtol=1e-13)
         
         # equation 11 (or 60) using 61
         uNew = (uE + dTau*np.cross(uE, B) + dTau**2 * np.matmul(np.outer(B,B), uE))/(1 + dTau**2 * B2) - p.u

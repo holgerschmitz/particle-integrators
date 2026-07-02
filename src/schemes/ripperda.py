@@ -14,7 +14,7 @@ import math
 
 class RipperdaImplicitMidpoint(Scheme):
     def __init__(self,
-                 tol: float = 1.0e-12,
+                 tol: float = 1.0e-13,
                  max_iter: int = 25) -> None:
         self.tol = tol
         self.max_iter = max_iter

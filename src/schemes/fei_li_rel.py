@@ -86,7 +86,7 @@ class FeiLiExact(Scheme):
                   + 0.5 * tau * (Fukappa[0]*np.sinc(0.5j*kappa*tau / np.pi)**2 + Fuom[0]*np.sinc(0.5*om*tau / np.pi)**2) \
                 ).real
 
-                dTau = so.newton(deltaT, x0 = dt/gamma, x1 = dt, rtol=1e-10) if gamma > 1 else dt
+                dTau = so.newton(deltaT, x0 = dt/gamma, x1 = dt, rtol=1e-13) if gamma > 1 else dt
 
                 ukappaNew = ukappa * np.cosh(kappa*dTau) + Fukappa * dTau * np.sinc(1j*kappa*dTau / np.pi)
                 uomNew = uom * np.cos(om*dTau) + Fuom * dTau * np.sinc(om*dTau / np.pi)
@@ -103,7 +103,7 @@ class FeiLiExact(Scheme):
                 deltaTSeries = lambda tau : dt*sc.c - tau * ( \
                   u4 + np.matmul(F, u4)*tau / 2.0 + np.matmul(F2, u4)*tau**2 / 6.0 + np.matmul(F3, u4)*tau**3 / 24.0 \
                 )[0].real
-                dTau = so.newton(deltaTSeries, x0 = dt/gamma, x1 = dt, tol=1e-10) if gamma > 1 else dt
+                dTau = so.newton(deltaTSeries, x0 = dt/gamma, x1 = dt, tol=1e-13) if gamma > 1 else dt
 
                 uNew = u4 + np.matmul(F, u4)*dTau + np.matmul(F2, u4)*dTau**2 / 2.0 + np.matmul(F3, u4)*dTau**3 / 6.0
                 dxNew = u4*dTau + np.matmul(F, u4)*dTau**2 / 2.0 + np.matmul(F2, u4)*dTau**3 / 6.0 + np.matmul(F3, u4)*dTau**4 / 24.0
